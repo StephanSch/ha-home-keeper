@@ -105,6 +105,9 @@ export interface HomeKeeperCardConfig {
    *  built from several per-subject cards where only the ones with something due
    *  should show. */
   hide_when_empty?: boolean;
+  /** Open the task page when a user taps the task's row. A tap on a button, a chip
+   *  or a link keeps its own action. Default false. */
+  open_task_on_tap?: boolean;
 }
 
 const CARD_FILTERS: readonly CardFilter[] = [
@@ -156,9 +159,11 @@ export function normalizeCardConfig(config: HomeKeeperCardConfig): HomeKeeperCar
       );
     }
   }
-  const collapsed = out.collapsed;
-  if (collapsed !== undefined && collapsed !== null && typeof collapsed !== 'boolean') {
-    throw new Error('Home Keeper card: collapsed must be true or false');
+  for (const key of ['collapsed', 'open_task_on_tap']) {
+    const value = out[key];
+    if (value !== undefined && value !== null && typeof value !== 'boolean') {
+      throw new Error(`Home Keeper card: ${key} must be true or false`);
+    }
   }
   for (const key of ['collapse_above', 'max_items']) {
     const value = out[key];

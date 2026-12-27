@@ -40,6 +40,7 @@ import {
   authToken,
   callService,
   createTask,
+  DASHBOARD,
   daysFromNow,
   deleteTask,
   gotoTab,
@@ -1475,6 +1476,28 @@ async function desktopTour(page: Page, panel: Locator): Promise<void> {
   await page.waitForTimeout(BEAT * 3);
   await hkCard.evaluate((el: any, c) => el.setConfig(c), cardConfig);
   await expect(hkCard.locator('button.hk-more-btn')).toHaveCount(0);
+  await page.waitForTimeout(BEAT);
+
+  // 8d. Open task on tap. Turn the option on, open the fridge-filter task from the
+  //     name link, then use the panel's Back button to return to the dashboard. Turn
+  //     the option off again, so the closing shot frames the same cards.
+  await hkCard.evaluate(
+    (el: any, c) => el.setConfig({ ...c, open_task_on_tap: true }),
+    cardConfig,
+  );
+  const tapped = hkCard.locator(`.hk-row[data-task-id="${TASK.fridgeFilter}"] a.hk-name-link`);
+  await expect(tapped).toBeVisible();
+  await page.waitForTimeout(BEAT);
+  await tapped.click();
+  await expect(page).toHaveURL(new RegExp(`/home-keeper/tasks/${TASK.fridgeFilter}$`));
+  const taskBack = page.locator('home-keeper-panel').first().locator('#back-btn');
+  await expect(taskBack).toBeVisible({ timeout: 40_000 });
+  await page.waitForTimeout(BEAT * 2);
+  await taskBack.click();
+  await expect(page).toHaveURL(new RegExp(`${DASHBOARD}$`));
+  await expect(hkCard.locator('.hk-row').first()).toBeVisible();
+  await hkCard.evaluate((el: any, c) => el.setConfig(c), cardConfig);
+  await expect(hkCard.locator('.hk-name-link')).toHaveCount(0);
   await page.waitForTimeout(BEAT);
 
   const familyCard = page

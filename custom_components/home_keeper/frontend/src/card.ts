@@ -182,6 +182,7 @@ const S: Record<string, string> = {
   show_disabled: 'Include disabled tasks',
   confirm_complete: 'Confirm before completing',
   hide_when_empty: 'Hide card when empty',
+  open_task_on_tap: 'Open task on tap',
 };
 
 export const FILTER_OPTS: { value: CardFilter; label: string }[] = [
@@ -267,6 +268,14 @@ const STYLES = `
   .hk-name {
     font-weight: 500; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   }
+  /* With Open task on tap, the name is the keyboard path to the task page; a tap
+     anywhere on the row body is the pointer path. */
+  a.hk-name-link { color: inherit; text-decoration: none; }
+  a.hk-name-link:hover { text-decoration: underline; }
+  a.hk-name-link:focus-visible {
+    outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px;
+  }
+  .hk-row-tap .grow { cursor: pointer; }
   .hk-meta {
     color: var(--secondary-text-color); font-size: 0.85rem; margin-top: 2px;
     overflow: hidden; text-overflow: ellipsis;
@@ -1653,11 +1662,20 @@ export class HomeKeeperCard extends HTMLElement {
       dormant || completedOneOff
         ? ''
         : `<ha-icon-button class="hk-done${blocked ? ' blocked' : ''}" data-id="${escapeHTML(task.id)}" label="${escapeHTML(t('btn.done'))}"></ha-icon-button>`;
+    // With Open task on tap, the name is a link to the task page. A tap anywhere
+    // else on the row body goes to the same page (see `_hydrate`), and the link is
+    // the keyboard path to it.
+    const openOnTap = this._config.open_task_on_tap === true;
+    const nameHtml = openOnTap
+      ? `<a class="hk-name-link" href="${escapeHTML(
+          `/home-keeper${buildPath({ view: 'tasks', detail: { kind: 'task', id: task.id } })}`,
+        )}">${escapeHTML(task.name)}</a>`
+      : escapeHTML(task.name);
     return `
-      <div class="hk-row${overdue ? ' overdue' : ''}" data-task-id="${escapeHTML(task.id)}">
+      <div class="hk-row${overdue ? ' overdue' : ''}${openOnTap ? ' hk-row-tap' : ''}" data-task-id="${escapeHTML(task.id)}">
         <div class="grow">
           ${this._coverHtml(task)}
-          <div class="hk-name">${escapeHTML(task.name)}</div>
+          <div class="hk-name">${nameHtml}</div>
           ${meta}
           ${notes}
           <div class="hk-chips">${statusChip}${areaChip}${tagChip}${noteChip}${labelChips}${taskChipsHtml}${docsHtml}${managedChip}</div>
@@ -1797,8 +1815,8 @@ export class HomeKeeperCard extends HTMLElement {
           b.addEventListener(evt, cancel);
         }
         b.addEventListener('click', (e) => {
-          // The card gives the row no click handler, but stop anyway: these buttons sit
-          // inside it, and a future row-level listener must not see their taps.
+          // These buttons sit inside the row. Stop the tap here, so Open task on
+          // tap does not see it.
           e.stopPropagation();
           if (explained) {
             explained = false;
@@ -1848,13 +1866,42 @@ export class HomeKeeperCard extends HTMLElement {
 
     root.querySelectorAll<HTMLElement>('.hk-note-chip').forEach((chip) => {
       chip.addEventListener('click', (e) => {
-        // The row has no click handler of its own, but stop anyway, so a future
-        // row-level listener can't turn a note tap into a navigation.
+        // Open task on tap listens on the row, so stop the tap here and open the
+        // note instead.
         e.stopPropagation();
         const task = this._tasks.find((x) => x.id === chip.dataset.id);
         if (task) this._openNote(task);
       });
     });
+
+    if (this._config.open_task_on_tap === true) {
+      root.querySelectorAll<HTMLElement>('.hk-row').forEach((row) => {
+        const task = this._tasks.find((x) => x.id === row.dataset.taskId);
+        if (!task) return;
+        const href = `/home-keeper${buildPath({ view: 'tasks', detail: { kind: 'task', id: task.id } })}`;
+        row.addEventListener('click', (e) => {
+          const ev = e as MouseEvent;
+          // A modified tap opens the link in a new tab, through the anchor itself.
+          if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+          const target = ev.target as Element | null;
+          if (!target) return;
+          if (target.closest('a.hk-name-link')) {
+            ev.preventDefault();
+            navigateToPanel(href);
+            return;
+          }
+          // A button, a chip or a link inside the row keeps its own action.
+          if (
+            target.closest(
+              'a, button, ha-icon-button, ha-assist-chip, input, select, textarea, summary',
+            )
+          ) {
+            return;
+          }
+          navigateToPanel(href);
+        });
+      });
+    }
 
     root.querySelectorAll<HTMLDetailsElement>('details.hk-group').forEach((d) =>
       d.addEventListener('toggle', () => {
@@ -2122,6 +2169,7 @@ export class HomeKeeperCardEditor extends HTMLElement {
           { name: 'show_disabled', selector: selBool() },
           { name: 'confirm_complete', selector: selBool() },
           { name: 'hide_when_empty', selector: selBool() },
+          { name: 'open_task_on_tap', selector: selBool() },
         ],
       },
     ];

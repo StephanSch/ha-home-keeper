@@ -19,6 +19,10 @@
     ]
   },
   "images": {
+    "card-row-tap-editor.png": {"kind": "evidence"},
+    "card-row-tap-editor-mobile.png": {"kind": "evidence"},
+    "card-row-tap-task.png": {"kind": "evidence"},
+    "card-row-tap-task-mobile.png": {"kind": "evidence"},
     "card-back-appliance.png": {"kind": "evidence"},
     "card-back-appliance-mobile.png": {"kind": "evidence"},
     "card-back-dashboard.png": {"kind": "evidence"},

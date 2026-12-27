@@ -17,6 +17,7 @@ From the card, a user can:
 - open the cover photo of a task
 - open the document links that a task shows
 - read a task's note with the **Note** chip
+- open the task page with a tap on the task's row, when **Open task on tap** is on
 
 Editing and deletion of a task are supported only in the panel.
 
@@ -69,6 +70,19 @@ and `show_labels`. If you turn off both **Show schedule** and **Show completion 
 the row shows the chips directly below the name. The status chip still shows the due date.
 
 ![Home Keeper task card with the schedule and completion count turned off](../../images/card-row-compact.png)
+
+#### Open a task page on tap
+
+Set **Open task on tap** (`open_task_on_tap`) to open the task page when a user taps the
+task's row. The option is off by default. A tap on a button, a chip or a link keeps its
+own action. The task name becomes a link, so the keyboard and a screen reader can open
+the task page too. The panel opens the task and its **Back** button returns to the
+dashboard.
+
+```yaml
+type: custom:home-keeper-card
+open_task_on_tap: true
+```
 
 #### Start groups closed
 

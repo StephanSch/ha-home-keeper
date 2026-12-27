@@ -6,6 +6,12 @@ All notable changes to Home Keeper are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses semantic
 versioning, with PEP 440 pre-release suffixes (`bN`/`aN`/`rcN`) for betas.
 
+## [0.40.0b12] - 2026-12-27
+
+### Added
+
+- **[Open task on tap](https://prestomation.github.io/ha-home-keeper/docs/guide/dashboard-card).** A dashboard card with this option opens a task page when a user taps the task row. A tap on a button, a chip or a link keeps its own action. The option is off by default.
+
 ## [0.40.0b11] - 2026-12-27
 
 ### Fixed

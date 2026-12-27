@@ -237,4 +237,22 @@ test.describe('Home Keeper card — dashboard', () => {
     await panel.locator('#back-btn').click();
     await expect(page).toHaveURL(new RegExp(`${DASHBOARD}$`));
   });
+
+  test('Open task on tap opens the task page from a row tap', async ({ page }) => {
+    const card = await openCardDashboard(page);
+    // The seeded card has the option off, so the task name is a plain text node.
+    await expect(card.locator('a.hk-name-link')).toHaveCount(0);
+    await card.evaluate((el: any) =>
+      el.setConfig({ ...el._config, open_task_on_tap: true }),
+    );
+    const row = card.locator(`.hk-row[data-task-id="${TASK.anode}"]`);
+    await expect(row.locator('a.hk-name-link')).toHaveAttribute(
+      'href',
+      `/home-keeper/tasks/${TASK.anode}`,
+    );
+    await row.locator('.hk-meta').click();
+    await expect(page).toHaveURL(new RegExp(`/home-keeper/tasks/${TASK.anode}$`));
+    const panel = page.locator('home-keeper-panel').first();
+    await expect(panel.locator('#back-btn')).toBeVisible({ timeout: 45_000 });
+  });
 });
