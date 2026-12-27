@@ -1,5 +1,5 @@
 import { test, expect, Locator } from '@playwright/test';
-import { deleteTask, listTasks, openCardDashboard, trackPanelErrors } from './helpers';
+import { DASHBOARD, deleteTask, listTasks, openCardDashboard, trackPanelErrors } from './helpers';
 import { ASSET, DOC, TASK } from '../fixture-ids';
 
 /** Fill the nth `ha-selector-text` inside a scope (the card's inline form). */
@@ -221,5 +221,20 @@ test.describe('Home Keeper card — dashboard', () => {
     await expect(card.locator('.hk-row', { hasText: NAME })).toHaveCount(1);
 
     expect(errors, `card errors:\n${errors.join('\n')}`).toHaveLength(0);
+  });
+
+  test('Back from an appliance opened on the card returns to the dashboard', async ({
+    page,
+  }) => {
+    const card = await openCardDashboard(page);
+    const chip = card.locator(`.hk-row[data-task-id="${TASK.anode}"] .hk-device-chip`);
+    await expect(chip).toBeVisible();
+    await expect(chip).toHaveAttribute('data-href', `/home-keeper/appliances/${ASSET.waterHeater}`);
+    await chip.click();
+    await expect(page).toHaveURL(new RegExp(`/home-keeper/appliances/${ASSET.waterHeater}$`));
+    const panel = page.locator('home-keeper-panel').first();
+    await expect(panel.locator('#back-btn')).toBeVisible({ timeout: 45_000 });
+    await panel.locator('#back-btn').click();
+    await expect(page).toHaveURL(new RegExp(`${DASHBOARD}$`));
   });
 });

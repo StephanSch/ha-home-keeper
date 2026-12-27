@@ -456,6 +456,24 @@ export function navigateTo(path: string): void {
   );
 }
 
+/**
+ * Open a panel page from a surface outside the panel, such as the card on a
+ * dashboard. The history entry records the page that is now below it (`hkBelow`),
+ * so the panel's Back button returns to that page, as the browser Back does.
+ * `navigateTo` writes no state, and the panel then reads the entry as a deep link
+ * and its Back button goes to the task list instead.
+ */
+export function navigateToPanel(path: string): void {
+  history.pushState({ hkDepth: 1, hkBelow: location.pathname }, '', path);
+  window.dispatchEvent(
+    new CustomEvent('location-changed', {
+      detail: { replace: false },
+      bubbles: true,
+      composed: true,
+    }),
+  );
+}
+
 /** True when a triggered task is currently armed (due-now) vs dormant. */
 export function isArmedTriggered(task: Task): boolean {
   return task.recurrence_type === 'triggered' && !!task.next_due;

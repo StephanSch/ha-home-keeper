@@ -122,6 +122,21 @@ describe('F01-3: in-panel Back after a deep link', () => {
     expect(back).not.toHaveBeenCalled();
     expect(location.pathname).toBe(`${PREFIX}/settings`);
   });
+
+  it('pops to the dashboard after the card pushed the task page', async () => {
+    // What `navigateToPanel` writes when a card opens a task page: depth 1, and
+    // the dashboard that is now below the task entry.
+    history.replaceState({ hkDepth: 1, hkBelow: '/tablet-dashboard/haushalt' }, '', `${PREFIX}/tasks/A`);
+    const panel = document.createElement('home-keeper-panel');
+    panel.route = { prefix: PREFIX, path: '/tasks/A' };
+    document.body.appendChild(panel);
+    panel.hass = makeHass({ tasks: [task], assets: [asset] });
+    await waitFor(() => panel._loaded);
+
+    const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+    panel._closeDetail();
+    expect(back).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('F01-6: a panel that is not connected does not render', () => {

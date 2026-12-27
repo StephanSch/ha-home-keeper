@@ -19,6 +19,12 @@
     ]
   },
   "images": {
+    "card-back-appliance.png": {"kind": "evidence"},
+    "card-back-appliance-mobile.png": {"kind": "evidence"},
+    "card-back-dashboard.png": {"kind": "evidence"},
+    "card-back-dashboard-mobile.png": {"kind": "evidence"},
+    "settings-docs-link.png": {"kind": "evidence"},
+    "settings-docs-link-mobile.png": {"kind": "evidence"},
     "confirm-route-open.png": {"kind": "evidence"},
     "confirm-route-back.png": {"kind": "evidence"},
     "confirm-route-mobile-open.png": {"kind": "evidence"},

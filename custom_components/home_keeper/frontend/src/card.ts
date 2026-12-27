@@ -87,6 +87,7 @@ import {
   isOverdue,
   labelName,
   navigateTo,
+  navigateToPanel,
   recurrenceSummary,
   safeFileHref,
   scanRequired,
@@ -1068,7 +1069,7 @@ export class HomeKeeperCard extends HTMLElement {
     }
     if (task.completion_detail === 'required') {
       toast(this, t('done.needsDetails'));
-      navigateTo(`/home-keeper${buildPath({ view: 'tasks', detail: { kind: 'task', id: task.id } })}`);
+      navigateToPanel(`/home-keeper${buildPath({ view: 'tasks', detail: { kind: 'task', id: task.id } })}`);
       return;
     }
     const prompt = task.managed_by?.completion_prompt;
@@ -1832,7 +1833,8 @@ export class HomeKeeperCard extends HTMLElement {
       if (!href) return;
       const go = (e: Event): void => {
         e.stopPropagation();
-        navigateTo(href);
+        if (href.startsWith('/home-keeper')) navigateToPanel(href);
+        else navigateTo(href);
       };
       chip.addEventListener('click', go);
       chip.addEventListener('keydown', (e) => {

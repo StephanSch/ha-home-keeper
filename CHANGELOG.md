@@ -6,6 +6,13 @@ All notable changes to Home Keeper are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses semantic
 versioning, with PEP 440 pre-release suffixes (`bN`/`aN`/`rcN`) for betas.
 
+## [0.40.0b11] - 2026-12-27
+
+### Fixed
+
+- **Back from the card.** A task or an appliance that a user opens from a dashboard card now returns to that dashboard when the user presses **Back** in the panel. Before, **Back** went to the task list.
+- **Settings docs link.** The **Learn more in the docs** link at the end of the Settings tab now opens the documentation. Before, it went to a page that does not exist.
+
 ## [0.40.0b10] - 2026-12-27
 
 ### Changed

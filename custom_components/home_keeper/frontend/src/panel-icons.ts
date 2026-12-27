@@ -42,7 +42,9 @@ export const NOTIFY_AUTOMATION_DOCS_URL =
 
 // The User Guide itself — linked from the Settings rail's foot, next to the version,
 // so "where do I read about this?" is answered from the page that raises the question.
-export const DOCS_URL = 'https://prestomation.github.io/ha-home-keeper/docs/guide/';
+// The docs site has no index page under /docs/guide/, so the link goes to the
+// introduction page of the docs.
+export const DOCS_URL = 'https://prestomation.github.io/ha-home-keeper/docs/intro';
 
 // User Guide page for the portable import/export document — the Settings card links
 // here, because the card asks a user to understand a file format and the page is where
